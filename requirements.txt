@@ -1,8 +1,10 @@
-numpy
-pandas
-scikit-learn
-PyYAML
-fastapi
-uvicorn
-pytest
-httpx
+# Versions épinglées (==) : la même installation partout (poste, CI, image Docker).
+# Testé avec Python 3.12 (python:3.12-slim).
+numpy==2.5.4
+pandas==3.1.1
+scikit-learn==1.9.1
+PyYAML==6.0.3
+fastapi==0.162.5
+uvicorn==0.54.0
+pytest==9.2.0
+httpx==0.28.1
