@@ -1,0 +1,14 @@
+# Se régénère
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+models/
+data/processed/
+logs/
+# Secrets
+.env
+# Éditeurs et systèmes
+.vscode/
+.idea/
+.DS_Store

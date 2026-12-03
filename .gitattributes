@@ -1,0 +1,4 @@
+# Les données ne doivent jamais être modifiées par Git (fins de ligne Windows) : sinon le md5 change.
+*.csv -text
+*.md5 -text
+*.sh text eol=lf
