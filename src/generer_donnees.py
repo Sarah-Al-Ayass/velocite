@@ -14,8 +14,12 @@ Un relevé par heure. Cible : la station a été vide dans l'heure suivante.
 Script déterministe : la même graine donne exactement le même fichier.
 Usage : python src/generer_donnees.py
 """
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
+
+RACINE = Path(__file__).resolve().parent.parent
 
 GRAINE = 2027
 CAPACITE = 35          # nombre de bornes de la station (fictif)
@@ -64,7 +68,7 @@ def generer(graine=GRAINE):
     nom = np.array([ARENA[j][1] if (j in ARENA and s) else "" for j, s in zip(jour_iso, soiree)])
 
     # Vraie météo à Bercy : pluie si au moins 0,2 mm dans l'heure, soleil si ciel dégagé
-    reel = pd.read_csv("data/raw/meteo_bercy.csv")
+    reel = pd.read_csv(RACINE / "data" / "raw" / "meteo_bercy.csv")
     assert list(reel["date_heure"]) == list(dates.strftime("%Y-%m-%d %H:%M"))
     pluie = reel["precipitation_mm"].to_numpy() >= 0.2
     degage = reel["nebulosite_pct"].to_numpy() < 40
@@ -113,6 +117,6 @@ def generer(graine=GRAINE):
 
 if __name__ == "__main__":
     df = generer()
-    df.to_csv("data/raw/releves.csv", index=False)
+    df.to_csv(RACINE / "data" / "raw" / "releves.csv", index=False)
     print(f"{len(df)} relevés écrits dans data/raw/releves.csv "
           f"(station vide dans l'heure : {df['vide_dans_1h'].mean():.1%})")
