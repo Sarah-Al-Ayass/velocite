@@ -157,7 +157,8 @@ plus honnête. Nous l'avons laissé tel quel pour rester dans le périmètre du 
 ```
 $ VERSION=$(cat VERSION) docker compose up -d --build
 $ docker compose ps
-<À COLLER : sortie de docker compose ps, avec « (healthy) »>
+NAME             IMAGE            COMMAND                  SERVICE   CREATED         STATUS                        PORTS
+velocite-api-1   velocite:1.0.0   "uvicorn app.main:ap…"   api       2 minutes ago   Up About a minute (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
 ```
 
 Une sortie de concert (mardi soir de pluie, 3 vélos restants) :
@@ -173,7 +174,8 @@ La même requête avec `"meteo": "neige"` est refusée :
 ```
 $ curl -s -w "\nHTTP %{http_code}\n" -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" \
   -d '{"heure":22,"jour_semaine":"mardi","vacances_scolaires":0,"jour_ferie":0,"meteo":"neige","temperature":9.5,"velos_dispo":3,"evenement_arena":"concert"}'
-<À COLLER : réponse 422 « Input should be 'soleil', 'nuageux' or 'pluie' »>
+{"detail":[{"type":"literal_error","loc":["body","meteo"],"msg":"Input should be 'soleil', 'nuageux' or 'pluie'","input":"neige","ctx":{"expected":"'soleil', 'nuageux' or 'pluie'"}}]}
+HTTP 422
 ```
 
 ## Deux versions : v1.0.0 puis v1.1.0
@@ -190,25 +192,35 @@ relevés, donc l'écart est réel mais modeste, et l'image 1.0.0 reste prête po
 
 Passage d'une version à l'autre, prouvé par `/health` :
 
+Les deux images existent :
+
 ```
-$ VERSION=1.1.0 docker compose up -d --no-build
+$ docker images velocite
+IMAGE             ID             DISK USAGE   CONTENT SIZE   EXTRA
+velocite:1.0.0    7db059e55ad4   719MB        164MB
+velocite:1.1.0    12dee31a133e   724MB        164MB
+```
+
+Lancement de la 1.1.0, puis retour arrière vers la 1.0.0 :
+
+```
+$ VERSION=$(cat VERSION) docker compose up -d --build     # sur main en 1.1.0
 $ curl http://127.0.0.1:8000/health
 {"status":"ok","version":"1.1.0"}
 
-$ VERSION=1.0.0 docker compose up -d --no-build     # retour arrière
+$ VERSION=1.0.0 docker compose up -d --no-build           # retour arrière
 $ curl http://127.0.0.1:8000/health
 {"status":"ok","version":"1.0.0"}
 ```
-<À REMPLACER par votre propre sortie>
 
 ## Intégration continue
 
-À chaque `push` sur `main` et à chaque pull request, GitHub Actions (`.github/workflows/ci.yml`)
+À chaque `push` et à chaque pull request, GitHub Actions (`.github/workflows/ci.yml`)
 installe le projet sur une machine neuve, vérifie le style (ruff), lance `./run.sh` puis
 `pytest`, construit l'image Docker et interroge `/health` dans le conteneur. Le badge en haut
 de cette page montre l'état du dernier passage sur `main`.
 
-<À COLLER : capture de la CI verte>
+Dernier passage vert sur `main` : voir l'onglet [Actions](https://github.com/Sarah-Al-Ayass/velocite/actions).
 
 ## Bonus
 
@@ -216,7 +228,7 @@ de cette page montre l'état du dernier passage sur `main`.
 |---|---|
 | **ruff + pre-commit** (`.pre-commit-config.yaml`, étape « Lint » de la CI) | Vérifie le style et repère les erreurs courantes (imports inutiles, variables non utilisées) à chaque `git commit` et dans la CI, avant qu'elles n'arrivent sur `main`. Installation : `pip install pre-commit && pre-commit install`. |
 | **Dependabot** (`.github/dependabot.yml`) | Surveille chaque semaine `requirements.txt` et les actions GitHub, et ouvre une pull request quand une version plus récente existe ; la CI dit alors si la mise à jour casse quelque chose. |
-| **Image non-root** (`USER velocite` dans le Dockerfile) | Le service ne tourne pas en administrateur dans le conteneur : une faille de l'API donnerait moins de droits à un attaquant. Preuve : `docker compose exec api whoami` affiche `velocite`. |
+| **Image non-root** (`USER velocite` dans le Dockerfile) | Le service ne tourne pas en administrateur dans le conteneur : une faille de l'API donnerait moins de droits à un attaquant. Preuve : `docker compose exec api whoami` affiche `velocite` (sortie réelle : `velocite`). |
 | **Publication sur GHCR** (`.github/workflows/publier.yml`) | À chaque étiquette `v*`, construit l'image et la publie sur GitHub Container Registry (onglet « Packages » du dépôt), avec le jeton automatique `GITHUB_TOKEN` : n'importe quel serveur peut alors récupérer exactement la version voulue. |
 
 ## Équipe
@@ -224,4 +236,4 @@ de cette page montre l'état du dernier passage sur `main`.
 | Nom | Rôle | Compte GitHub |
 |---|---|---|
 | Sarah AL Ayass | Git, reproductibilité, tests et validation de l'API (étapes 1 à 4) | [Sarah-Al-Ayass](https://github.com/Sarah-Al-Ayass) |
-| Aminata | CI, Docker, versions, README et bonus (étapes 5 à 8) | `<pseudo GitHub d'Aminata>` |
+| Aminata | CI, Docker, versions, README et bonus (étapes 5 à 8) | [aminatadll](https://github.com/aminatadll) |
