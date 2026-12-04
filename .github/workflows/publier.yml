@@ -1,0 +1,31 @@
+# Bonus : à chaque étiquette v*, construit l'image et la publie sur GitHub Container Registry.
+name: Publier l'image
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publier:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Produire le modèle (il entre dans l'image)
+        run: pip install -r requirements.txt && ./run.sh
+
+      - name: Construire et publier sur ghcr.io
+        run: |
+          IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/velocite
+          VERSION=$(cat VERSION)
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker build -t "$IMAGE:$VERSION" .
+          docker push "$IMAGE:$VERSION"

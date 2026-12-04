@@ -1,0 +1,7 @@
+# Bonus : ruff vérifie le code à chaque git commit.
+# Installation (une fois) : pip install pre-commit && pre-commit install
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff
