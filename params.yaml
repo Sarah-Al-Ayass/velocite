@@ -5,7 +5,7 @@ prepare:
 
 train:
   n_estimators: 200
-  max_depth: 8
+  max_depth: 12
   seed: 42            # graine de la forêt aléatoire (train.py)
 
 # Porte de qualité (verifier_qualite.py) : sous ces seuils, run.sh s'arrête et la CI passe au rouge.
