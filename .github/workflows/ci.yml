@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verifier:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Récupérer le code du dépôt
+        uses: actions/checkout@v7
+
+      - name: Installer Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+
+      - name: Lint (ruff)
+        run: pip install ruff==0.17.6 && ruff check .
+
+      - name: Chaîne complète
+        run: ./run.sh
+
+      - name: Tests
+        run: pytest -v
+
+      - name: Construire l'image Docker
+        run: docker build -t velocite:$(cat VERSION) .
+
+      - name: Lancer le conteneur et interroger /health
+        run: |
+          docker run -d --name api -p 8000:8000 velocite:$(cat VERSION)
+          curl --fail --retry 10 --retry-delay 2 --retry-connrefused http://127.0.0.1:8000/health
