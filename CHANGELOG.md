@@ -6,6 +6,15 @@ Numérotation `MAJEUR.MINEUR.CORRECTIF` :
 - MINEUR : nouveauté compatible (nouveau modèle, nouveau réglage, champ facultatif) ;
 - CORRECTIF : correction sans changement visible pour les utilisateurs.
 
+## 1.1.0 — arbres plus profonds
+
+- Un seul réglage change dans `params.yaml` : `max_depth` passe de 8 à 12.
+- Métriques sur le même jeu de test, avant → après :
+  accuracy 0,7807 → 0,8141 ; F1 0,5874 → 0,6154 ; ROC AUC 0,8588 → 0,8526.
+- La porte de qualité (ROC AUC ≥ 0,80, F1 ≥ 0,55) accepte la nouvelle version ; la CI reste verte.
+- API inchangée (mêmes champs) : version MINEURE.
+- Image Docker `velocite:1.1.0`.
+
 ## 1.0.0 — première version déployée
 
 - Prototype corrigé : entraînement reproductible (graines lues dans `params.yaml`, versions
